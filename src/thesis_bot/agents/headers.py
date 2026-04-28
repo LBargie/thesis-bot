@@ -52,7 +52,9 @@ agent = Agent(
 @agent.instructions
 async def load_headers(ctx: RunContext[Deps]) -> str:
     logger.info("Loading headers from chunk database...")
-    result = ctx.deps.chunks_db.execute("SELECT DISTINCT(headings) FROM chunks").fetchall()
+    result = ctx.deps.chunks_db.execute(
+        "SELECT DISTINCT(headings) FROM chunks"
+    ).fetchall()
 
     logger.info("Loaded {} unique headings.".format(len(result)))
 

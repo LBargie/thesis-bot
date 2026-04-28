@@ -28,9 +28,9 @@ class Chunk(BaseChunk):
 
 
 def load_index(path: str) -> Index:
-     index = Index()
-     index.load(path)
-     return index
+    index = Index()
+    index.load(path)
+    return index
 
 
 def create_chunk_db() -> duckdb.DuckDBPyConnection:
@@ -42,8 +42,7 @@ def create_chunk_db() -> duckdb.DuckDBPyConnection:
                     text TEXT,
                     headings TEXT,
                     embeddings FLOAT[]
-            )"""
-                 )             
+            )""")
     return conn
 
 
@@ -60,28 +59,36 @@ def main():
     chunk_iter = chunker.chunk(dl_doc=doc)
 
     raw_chunks = list(chunk_iter)
-    
+
     embedder = TextEmbedding(model_name=EMBED_MODEL_ID)
 
     # Remove any chunks that have headers like "Abbreviations", "References", "Contents"
-    headers = ["Abbreviations", "References", "Contents", "Acknowledgements", "Appendix"]
+    headers = [
+        "Abbreviations",
+        "References",
+        "Contents",
+        "Acknowledgements",
+        "Appendix",
+    ]
     chunks = []
     for chunk in raw_chunks:
         header = chunk.meta.model_dump()["headings"][0]
         if header not in headers:
             raw_embeds: np.ndarray = next(iter(embedder.embed(chunk.text)))
             embeds = raw_embeds.astype(np.float32)
-            chunks.append(Chunk(
-                text=chunk.text,
-                headings=header,
-                embeddings=embeds
-            ))
+            chunks.append(Chunk(text=chunk.text, headings=header, embeddings=embeds))
 
     conn = create_chunk_db()
     logger.info(f"Inserting {len(chunks)} chunks into the database...")
-    conn.executemany("""
+    conn.executemany(
+        """
         INSERT INTO chunks (text, headings, embeddings) VALUES (?, ?, ?)
-    """, [(chunk.text, chunk.headings, chunk.embeddings.astype(np.float32)) for chunk in chunks])
+    """,
+        [
+            (chunk.text, chunk.headings, chunk.embeddings.astype(np.float32))
+            for chunk in chunks
+        ],
+    )
 
 
 if __name__ == "__main__":

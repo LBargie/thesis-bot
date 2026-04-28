@@ -30,7 +30,7 @@ from thesis_bot.agents.headers import Headers, agent as headers_agent
 
 
 deps = Deps(chunks_db=duckdb.connect("./chunks/chunks.db"), n_headers=5)
-    
+
 _encoder = EventEncoder(accept=SSE_CONTENT_TYPE)
 
 
@@ -64,12 +64,11 @@ async def call_headers_agent(
         )
     )
     yield _encoder.encode(
-        TextMessageStartEvent(
-            type=EventType.TEXT_MESSAGE_START, message_id=msg_id
-        )
+        TextMessageStartEvent(type=EventType.TEXT_MESSAGE_START, message_id=msg_id)
     )
     yield message_event(
-        "Okay, let me check which sections of the thesis are most relevant to your question...\n", msg_id
+        "Okay, let me check which sections of the thesis are most relevant to your question...\n",
+        msg_id,
     )
     agent_task = asyncio.create_task(headers_agent.run(query, deps=deps))
 
@@ -78,7 +77,9 @@ async def call_headers_agent(
         await asyncio.sleep(60)
 
     yield message_event("\nDone checking for relevant sections!\n", msg_id)
-    yield _encoder.encode(TextMessageEndEvent(type=EventType.TEXT_MESSAGE_END, message_id=msg_id))
+    yield _encoder.encode(
+        TextMessageEndEvent(type=EventType.TEXT_MESSAGE_END, message_id=msg_id)
+    )
     yield _encoder.encode(RunFinishedEvent(thread_id=thread_id, run_id=run_id))
 
     yield await agent_task

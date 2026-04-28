@@ -57,24 +57,26 @@ Output format:
 Do not mention the retrieval process or say "based on the context". Just answer as an expert grounded in the provided material.
 """
 
+
 class ChunkResult(BaseChunk):
     id: int
     embeddings: list[float]
 
 
 agent = Agent(
-        model=ollama_model,
-        deps_type=Deps,
-        instructions=PROMPT,
-    )
+    model=ollama_model,
+    deps_type=Deps,
+    instructions=PROMPT,
+)
+
 
 @agent.instructions
 async def retrieve_chunks(ctx: RunContext[Deps]) -> str:
     """Retrieve relevant chunks from the document index for the user's query.
-    
+
     Args:
         ctx: The agent's run context, containing dependencies like the document index
-    
+
     """
     query = str(ctx.prompt)
     logger.info(f"Retrieving chunks from the index for the query: '{query}'")
@@ -86,31 +88,34 @@ async def retrieve_chunks(ctx: RunContext[Deps]) -> str:
             SELECT id, text, headings, embeddings
             FROM relevant_chunks
         """).fetchall()
-    
+
     chunks: list[ChunkResult] = []
     for row in results:
         chunk_id, text, headings, embeddings = row
-        chunks.append(ChunkResult(
-            id=chunk_id,
-            text=text,
-            headings=headings,
-            embeddings=embeddings
-        ))
+        chunks.append(
+            ChunkResult(
+                id=chunk_id, text=text, headings=headings, embeddings=embeddings
+            )
+        )
 
     logger.info("Creating and saving the index...")
     index = Index(
-        ndim=len(chunks[0].embeddings), # Define the number of dimensions in input vectors
-        metric='cos', # Choose 'l2sq', 'haversine' or other metric, default = 'ip'
-        dtype='f32', # Quantize to 'f16' or 'i8' if needed, default = 'f32'
-        connectivity=16, # How frequent should the connections in the graph be, optional
-        expansion_add=128, # Control the recall of indexing, optional
-        expansion_search=64, # Control the quality of search, optional
+        ndim=len(
+            chunks[0].embeddings
+        ),  # Define the number of dimensions in input vectors
+        metric="cos",  # Choose 'l2sq', 'haversine' or other metric, default = 'ip'
+        dtype="f32",  # Quantize to 'f16' or 'i8' if needed, default = 'f32'
+        connectivity=16,  # How frequent should the connections in the graph be, optional
+        expansion_add=128,  # Control the recall of indexing, optional
+        expansion_search=64,  # Control the quality of search, optional
     )
-    index.add([chunk.id for chunk in chunks], np.array([chunk.embeddings for chunk in chunks]))
+    index.add(
+        [chunk.id for chunk in chunks], np.array([chunk.embeddings for chunk in chunks])
+    )
     matched = index.search(query_embed, count=10)
     logger.info(f"Retrieved {len(matched)} chunks from the index")
     matched_chunks = list(filter(lambda chunk: chunk.id in matched.keys, chunks))
-    
+
     logger.info("Reranking retrieved chunks with cross-encoder...")
     ranking = rerank_chunks(query, [chunk.text for chunk in matched_chunks])
     chunks_reranked = [matched_chunks[rank[0]] for rank in ranking]
@@ -120,4 +125,11 @@ async def retrieve_chunks(ctx: RunContext[Deps]) -> str:
     Document chunks:
     {}
     """
-    return doc_chunks.format("\n".join([f"Heading: {chunk.headings}\nText: {chunk.text}" for chunk in chunks_reranked]))
+    return doc_chunks.format(
+        "\n".join(
+            [
+                f"Heading: {chunk.headings}\nText: {chunk.text}"
+                for chunk in chunks_reranked
+            ]
+        )
+    )
