@@ -17,6 +17,9 @@ platforms = ["osx-arm64"]
 thesis_bot = { path = ".", editable = true }
 
 [tool.pixi.tasks]
+start-ollama = "ollama serve"
+start-api = "uvicorn src.thesis_bot.api.main:app --port 8000"
+start-app = "npm run dev"
 
 [tool.pixi.dependencies]
 click = ">=8.3.1,<9"

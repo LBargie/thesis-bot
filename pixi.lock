@@ -3535,7 +3535,7 @@ packages:
 - pypi: ./
   name: thesis-bot
   version: 0.1.0
-  sha256: eac3dad92c128d5142262a8ce8c105e4d874d7c3205c78bf91bf00736318b860
+  sha256: 14273e7ea3e3bd2023476b3013d06c71b76d5286d824bc8ba4daa214db97cca7
   requires_dist:
   - fastembed>=0.7.4,<0.8
   - docling>=2.68.0,<3
