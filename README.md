@@ -20,7 +20,7 @@ This project is powered by [Pixi](https://pixi.prefix.dev/latest/) - a Python pa
 Anyone could modify the code to their own thesis if they wish. To prepare your thesis:
 
 1. Run the `parse_doc.py` script to parse your thesis into a Docling document.
-2. Run the `create_chunk_db.py` script to convert the Docling document into a database of chunks. The dataabse contains, for each row, an ID, header, text and an embedding.
+2. Run the `create_chunk_db.py` script to convert the Docling document into a database of chunks. The database contains, for each row, an ID, header, text and an embedding.
 
 To run the app:
 
