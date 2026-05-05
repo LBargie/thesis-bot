@@ -22,6 +22,10 @@ Anyone could modify the code to their own thesis if they wish. To prepare your t
 1. Run the `parse_doc.py` script to parse your thesis into a Docling document.
 2. Run the `create_chunk_db.py` script to convert the Docling document into a database of chunks. The database contains, for each row, an ID, header, text and an embedding.
 
+Here is a general flow chart for how the app works:
+
+![](assets/rag_pipeline_flowchart.svg)
+
 To run the app:
 
 ```
