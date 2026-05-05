@@ -24,7 +24,7 @@ Anyone could modify the code to their own thesis if they wish. To prepare your t
 
 Here is a general flow chart for how the app works:
 
-![](assets/rag_pipeline_flowchart.svg)
+![](assets/rag_pipeline_revised.svg)
 
 To run the app:
 
